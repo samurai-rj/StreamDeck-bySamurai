@@ -14,6 +14,28 @@ Roda escondido com um ícone perto do relógio do Windows, religa sozinho se cai
 
 ---
 
+## Como fica (prints reais, celular deitado)
+
+**MIX**: um canal por programa, com ícone, volume e mudo
+![Aba MIX](docs/mix.png)
+
+**DECK**: efeitos sonoros, volume para o Discord e para o fone, botão REC
+![Aba DECK](docs/deck.png)
+
+**REC**: grava do replay do PC, do seu microfone ou do microfone do celular
+![Gravar um som](docs/gravar.png)
+
+**VOZ**: botão ESTOURAR, efeitos de voz, ajuste fino, ganho do mic e retorno
+![Aba VOZ](docs/voz.png)
+
+**PC**: CPU (temperatura via LibreHardwareMonitor), GPU NVIDIA e FPS (PresentMon)
+![Aba PC](docs/pc.png)
+
+**DISC**: Discord espelhado, com toque e teclado (borrado no print por privacidade)
+![Aba DISC](docs/discord.png)
+
+---
+
 ## Como funciona (resumo)
 
 ```
@@ -85,6 +107,7 @@ Dê dois cliques em **`Iniciar Stream Deck.bat`**.
 1. Leia o QR Code com a câmera do celular (ou digite o endereço `https://IP-DO-PC:8765` no Chrome).
 2. O Chrome avisa **"Sua conexão não é particular"**. É esperado: o certificado é gerado no seu próprio PC. Toque em **Avançado → Ir para … (não seguro)**.
 3. No menu do Chrome (⋮), toque em **Adicionar à tela inicial**. O deck abre em tela cheia, como um app.
+4. Use o celular **deitado** (paisagem): o layout foi feito para essa posição.
 
 > O PC precisa estar em **rede privada** (*Configurações → Rede → Wi-Fi → Perfil de rede: Privada*), senão o firewall bloqueia o celular.
 
@@ -144,6 +167,7 @@ server/
   certs.py         certificado HTTPS autoassinado (gerado na 1ª vez)
   escolher_mic.py  assistente de microfone
 web/               app do celular (HTML/CSS/JS puro)
+docs/              prints usados neste README
 sounds/            efeitos sonoros
 tools/             LibreHardwareMonitor e PresentMon (você baixa)
 ```
