@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/app.css">
+<title>Stream Deck</title>
+</head>
+<body>
+
+<!-- Tela de partida: o toque libera tela cheia e vibração -->
+<div id="boot">
+  <div class="boot-inner">
+    <div class="boot-mark">SD<span>·</span>01</div>
+    <div class="boot-sub">CONSOLE DE CONTROLE</div>
+    <button id="boot-btn">TOQUE PARA LIGAR</button>
+  </div>
+</div>
+
+<div id="app">
+  <!-- Trilho lateral fixo -->
+  <aside id="rail">
+    <button id="mic" class="mic" aria-label="Mutar microfone">
+      <span class="mic-ring"></span>
+      <svg class="mic-glyph" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+      <svg class="mic-slash" viewBox="0 0 24 24"><path d="M3 3l18 18" /></svg>
+      <span class="mic-label">AO VIVO</span>
+    </button>
+
+    <div class="readouts">
+      <div class="clock" id="clock">--:--</div>
+      <div class="ro"><span>CPU</span><i><b id="cpu-bar"></b></i><em id="cpu">--</em></div>
+      <div class="ro"><span>RAM</span><i><b id="ram-bar"></b></i><em id="ram">--</em></div>
+      <div class="ro net"><span>↓</span><em id="down">--</em><span>↑</span><em id="up">--</em></div>
+    </div>
+
+    <nav id="tabs">
+      <button data-page="mixer" class="on">MIX</button>
+      <button data-page="deck">DECK</button>
+      <button data-page="voz">VOZ</button>
+      <button data-page="pc">PC</button>
+      <button data-page="dsc">DISC</button>
+    </nav>
+
+    <div id="link"><i></i><span>OFFLINE</span></div>
+  </aside>
+
+  <main id="pages">
+    <section class="page on" id="page-mixer">
+      <div id="strips"></div>
+    </section>
+
+    <section class="page" id="page-deck">
+      <div class="deck">
+        <div class="deck-bar">
+          <button id="sb-stop" class="sb-stop" aria-label="Parar todos os sons"><i></i>PARAR</button>
+          <div class="sb-gain" data-which="cable">
+            <span>DISCORD</span>
+            <div class="slider"><div class="slider-fill"></div><div class="slider-lvl"></div><div class="slider-thumb"></div></div>
+            <em>80</em>
+          </div>
+          <div class="sb-gain" data-which="monitor">
+            <span>FONE</span>
+            <div class="slider"><div class="slider-fill"></div><div class="slider-lvl"></div><div class="slider-thumb"></div></div>
+            <em>60</em>
+          </div>
+          <button id="sb-rec" class="sb-rec" aria-label="Gravar um som"><i></i>REC</button>
+          <button id="sb-add" class="sb-add" aria-label="Adicionar som">＋</button>
+          <input id="sb-file" type="file" accept="audio/*,.mp3,.wav,.ogg,.flac,.opus" multiple hidden>
+          <div id="sb-engine" class="sb-engine" title="Motor de áudio"><i></i></div>
+        </div>
+        <div id="pads" class="pads"></div>
+        <div id="sb-empty" class="sb-empty" hidden>
+          <b>NENHUM SOM AINDA</b>
+          <p>Toque em ＋ para enviar do celular, ou jogue arquivos em C:\StreamDeck\sounds</p>
+        </div>
+      </div>
+
+      <!-- editor do pad (toque longo) -->
+      <div id="pad-sheet" class="sheet" hidden>
+        <div class="sheet-card">
+          <div class="sheet-row">
+            <input id="ps-name" maxlength="28" spellcheck="false" autocomplete="off">
+            <button id="ps-close" class="ps-btn" aria-label="Fechar">✕</button>
+          </div>
+          <div class="sheet-row" id="ps-colors"></div>
+          <div class="sheet-row ps-vol">
+            <span>VOLUME</span>
+            <div class="slider" id="ps-gain"><div class="slider-fill"></div><div class="slider-thumb"></div></div>
+            <em id="ps-gain-v">100</em>
+          </div>
+          <div class="sheet-row">
+            <button class="ps-btn" id="ps-left">◀ MOVER</button>
+            <button class="ps-btn" id="ps-right">MOVER ▶</button>
+            <button class="ps-btn danger" id="ps-remove">REMOVER</button>
+          </div>
+        </div>
+      </div>
+      <!-- gravar um som novo -->
+      <div id="rec-sheet" class="sheet" hidden>
+        <div class="sheet-card rec-card">
+          <div id="rec-pick">
+            <div class="rec-head"><b>GRAVAR UM SOM</b><button class="ps-btn" id="rec-close" aria-label="Fechar">✕</button></div>
+            <div class="rec-src">
+              <div class="rec-box">
+                <b>⟲ REPLAY PC</b>
+                <small>o que acabou de tocar (jogo, Discord…)</small>
+                <div class="rec-row">
+                  <button data-replay="10">10s</button><button data-replay="30">30s</button><button data-replay="60">60s</button>
+                </div>
+                <button class="rec-chk on" id="rec-voice" aria-pressed="true">✓ + MINHA VOZ</button>
+              </div>
+              <div class="rec-box">
+                <b>◉ MEU MIC</b>
+                <small>sua voz como o Discord ouve (com efeito)</small>
+                <button class="rec-big" id="rec-mic"><i></i><span>GRAVAR</span></button>
+              </div>
+              <div class="rec-box">
+                <b>▯ CELULAR</b>
+                <small>o microfone deste celular</small>
+                <button class="rec-big" id="rec-phone"><i></i><span>GRAVAR</span></button>
+              </div>
+            </div>
+          </div>
+          <div id="rec-edit" hidden>
+            <div class="rec-wave" id="rec-wave">
+              <canvas id="rec-canvas"></canvas>
+              <i class="rec-h" id="rec-h1"></i><i class="rec-h" id="rec-h2"></i><i class="rec-ph" id="rec-ph"></i>
+            </div>
+            <div class="rec-info"><span id="rec-info"></span><small>arraste as barras laranja para cortar</small></div>
+            <div class="sheet-row">
+              <button class="ps-btn" id="rec-listen">▶ OUVIR</button>
+              <input id="rec-name" maxlength="28" spellcheck="false" autocomplete="off" placeholder="NOME DO SOM">
+              <button class="ps-btn danger" id="rec-discard">DESCARTAR</button>
+              <button class="ps-btn rec-save" id="rec-save">SALVAR PAD</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="toast" class="toast"></div>
+    </section>
+
+    <section class="page" id="page-voz">
+      <div class="voz">
+        <div class="blast-panel">
+          <button id="blast" class="blast" aria-label="Segure para estourar a voz">
+            <span class="blast-core"></span>
+            <span class="blast-rings"><i></i><i></i><i></i></span>
+            <span class="blast-label">ESTOURAR</span>
+            <span class="blast-sub">SEGURE</span>
+          </button>
+          <div class="blast-ctrl">
+            <div class="sb-gain" id="blast-int">
+              <span>FORÇA</span>
+              <div class="slider"><div class="slider-fill"></div><div class="slider-thumb"></div></div>
+              <em>70</em>
+            </div>
+            <button id="blast-lock" class="blast-lock" aria-label="Travar estouro ligado">TRAVAR</button>
+          </div>
+        </div>
+
+        <div class="voz-side">
+          <div class="modes" id="modes">
+            <button data-mode="normal"><b>NORMAL</b><small>sem efeito</small></button>
+            <button data-mode="robo"><b>ROBÔ</b><small>metal + ring</small></button>
+            <button data-mode="grave"><b>GRAVE</b><small>−5 tons</small></button>
+            <button data-mode="esquilo"><b>ESQUILO</b><small>+9 tons</small></button>
+            <button data-mode="demonio"><b>DEMÔNIO</b><small>abismo</small></button>
+            <button data-mode="radio"><b>RÁDIO</b><small>polícia · bipe</small></button>
+            <button data-mode="eco"><b>ECO</b><small>caverna</small></button>
+            <button id="mon-voice" class="mon-voice"><b>🎧 ME OUVIR</b><small>desligado</small></button>
+          </div>
+          <div class="voz-sliders">
+            <div class="sb-gain tune" id="mode-tune">
+              <span>AJUSTE</span>
+              <div class="slider"><div class="slider-fill"></div><div class="slider-thumb"></div></div>
+              <em>—</em>
+            </div>
+            <div class="sb-gain" id="mic-gain">
+              <span>MIC</span>
+              <div class="slider"><div class="slider-fill"></div><div class="slider-lvl"></div><div class="slider-thumb"></div></div>
+              <em>100</em>
+            </div>
+            <div class="sb-gain" id="mon-gain">
+              <span>RETORNO</span>
+              <div class="slider"><div class="slider-fill"></div><div class="slider-thumb"></div></div>
+              <em>70</em>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-dsc">
+      <div class="mirror" id="mirror">
+        <canvas id="mir-canvas"></canvas>
+        <div class="mir-status" id="mir-status"><b>CONECTANDO…</b><p></p></div>
+        <div class="mir-tools">
+          <button id="mir-kb" aria-label="Teclado">⌨</button>
+          <button id="mir-fit" aria-label="Ajustar janela ao celular">▭</button>
+          <button id="mir-focus" aria-label="Tela inteira">⤢</button>
+        </div>
+        <div class="mir-hud" id="mir-hud"></div>
+      </div>
+      <div class="sheet" id="kb-sheet" hidden>
+        <div class="sheet-card">
+          <div class="sheet-row">
+            <input id="kb-input" placeholder="Escreva e envie…" autocomplete="off" spellcheck="true" enterkeyhint="send">
+            <button class="ps-btn kb-send" id="kb-send">ENVIAR ↵</button>
+          </div>
+          <div class="sheet-row">
+            <button class="ps-btn" data-key="backspace">⌫ APAGAR</button>
+            <button class="ps-btn" data-key="esc">ESC</button>
+            <button class="ps-btn" data-key="up">↑ EDITAR ÚLTIMA</button>
+            <button class="ps-btn" id="kb-close">FECHAR</button>
+          </div>
+          <p class="kb-hint">Toque primeiro na caixa de mensagem do Discord, depois escreva aqui.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-pc">
+      <div class="telemetry">
+        <!-- CPU -->
+        <div class="inst" id="inst-cpu">
+          <header><span class="inst-tag">CPU</span><span class="inst-model" data-f="model">—</span></header>
+          <div class="gauge">
+            <svg viewBox="0 0 120 92">
+              <g class="ticks"></g>
+              <path class="arc-bg" d="M20.16 81 A46 46 0 1 1 99.84 81" pathLength="100"/>
+              <path class="arc-load" d="M20.16 81 A46 46 0 1 1 99.84 81" pathLength="100"/>
+              <path class="arc-bg thin" d="M27.09 77 A38 38 0 1 1 92.91 77" pathLength="100"/>
+              <path class="arc-temp" d="M27.09 77 A38 38 0 1 1 92.91 77" pathLength="100"/>
+            </svg>
+            <div class="gauge-read">
+              <div class="big"><span data-f="load">--</span><small>%</small></div>
+              <div class="temp" data-f="temp">--°</div>
+            </div>
+          </div>
+          <div class="cores" data-f="cores"></div>
+          <div class="kv">
+            <div><span data-f="clock-l">CLOCK</span><b data-f="clock">--</b></div>
+            <div><span>RAM</span><b data-f="ram">--</b></div>
+          </div>
+          <canvas class="spark" data-f="spark"></canvas>
+        </div>
+
+        <!-- GPU -->
+        <div class="inst" id="inst-gpu">
+          <header><span class="inst-tag">GPU</span><span class="inst-model" data-f="model">—</span></header>
+          <div class="gauge">
+            <svg viewBox="0 0 120 92">
+              <g class="ticks"></g>
+              <path class="arc-bg" d="M20.16 81 A46 46 0 1 1 99.84 81" pathLength="100"/>
+              <path class="arc-load" d="M20.16 81 A46 46 0 1 1 99.84 81" pathLength="100"/>
+              <path class="arc-bg thin" d="M27.09 77 A38 38 0 1 1 92.91 77" pathLength="100"/>
+              <path class="arc-temp" d="M27.09 77 A38 38 0 1 1 92.91 77" pathLength="100"/>
+            </svg>
+            <div class="gauge-read">
+              <div class="big"><span data-f="load">--</span><small>%</small></div>
+              <div class="temp" data-f="temp">--°</div>
+            </div>
+          </div>
+          <div class="vram"><span>VRAM</span><i><b data-f="vram-bar"></b></i><em data-f="vram">--</em></div>
+          <div class="kv">
+            <div><span>ENERGIA</span><b data-f="power">--</b></div>
+            <div><span>CLOCK</span><b data-f="clock">--</b></div>
+            <div><span>FAN</span><b data-f="fan">--</b></div>
+          </div>
+          <canvas class="spark" data-f="spark"></canvas>
+        </div>
+
+        <!-- FPS -->
+        <div class="inst" id="inst-fps">
+          <header><span class="inst-tag">FPS</span><span class="inst-model" data-f="app">—</span></header>
+          <div class="fps-off" data-f="off">
+            <div class="fps-off-t" data-f="off-title">FPS DESLIGADO</div>
+            <p data-f="off-msg">Coloque o PresentMon em C:\StreamDeck\tools</p>
+          </div>
+          <div class="fps-on">
+            <div class="fps-big" data-f="fps">--</div>
+            <div class="kv">
+              <div><span>1% LOW</span><b data-f="low1">--</b></div>
+              <div><span>FRAME</span><b data-f="ft">--</b></div>
+            </div>
+            <canvas class="frames" data-f="frames"></canvas>
+          </div>
+          <canvas class="spark" data-f="spark"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="offline-veil"><span>RECONECTANDO AO PC…</span></div>
+
+<template id="strip-tpl">
+  <div class="strip">
+    <div class="strip-head">
+      <div class="strip-icon"></div>
+      <div class="strip-name"></div>
+    </div>
+    <div class="strip-body">
+      <div class="meter"></div>
+      <div class="fader">
+        <div class="fader-scale"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+        <div class="fader-track"><div class="fader-fill"></div></div>
+        <div class="fader-cap"><span></span></div>
+      </div>
+    </div>
+    <div class="strip-val">100</div>
+    <button class="strip-mute">M</button>
+  </div>
+</template>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+FERRAMENTAS OPCIONAIS (não vêm no repositório, baixe direto do site oficial)
+
+1) LibreHardwareMonitor  -> temperatura, clock e consumo do processador
+   https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases
+   Extraia o .zip DENTRO desta pasta (tools\LibreHardwareMonitor.exe).
+   O arquivo LibreHardwareMonitor.config que já está aqui liga o
+   "Remote Web Server" na porta 8085, que é de onde o deck lê os sensores.
+
+2) PresentMon (Intel)  -> FPS, 1% low e frametime do jogo
+   https://github.com/GameTechDev/PresentMon/releases
+   Baixe o "PresentMon-x.y.z-x64.exe" (o de linha de comando, não o
+   PresentMonApp/instalador) e coloque aqui. Qualquer nome que comece com
+   "PresentMon" e termine em ".exe" funciona.
+   Depois rode "liberar-fps.bat" (na pasta principal) uma vez e saia/entre
+   no Windows.
