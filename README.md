@@ -1,5 +1,10 @@
 # Stream Deck caseiro (celular Android + PC Windows)
 
+> [!WARNING]
+> **Projeto descontinuado.** O StreamDeck-bySamurai não recebe mais atualizações nem correções, e não há previsão de voltar.
+> O código fica aqui só para consulta, do jeito que está. Para gravar clipes, limpar o microfone e cuidar do áudio do PC,
+> use o **[Katana](https://github.com/samurai-rj/Katana)**, que é onde o desenvolvimento continua.
+
 Transforma um celular Android velho num **console de controle** para o PC, pelo Wi-Fi, direto no navegador (sem instalar app no celular).
 
 | Aba | O que faz |
